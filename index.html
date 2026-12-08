@@ -117,21 +117,24 @@
   var FIX = '<style id="mk-opener-fix">#lock:not([hidden]) ~ .toast{display:none !important}' +
     '#lock .note{opacity:1 !important;background:rgba(255,255,255,.10) !important;border:1px solid rgba(255,255,255,.35) !important;color:#fff !important;font-size:13px !important;line-height:1.45 !important}' +
     '#lock .note *{color:#fff !important}#lock .note a{color:#ffd24d !important}#lock{overflow:auto}' +
-    '#mkLogout{position:fixed;left:10px;bottom:10px;z-index:2147483000;background:rgba(11,42,102,.92);color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;font:700 13px system-ui,sans-serif;padding:8px 14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}' +
-    '#mkLogout.sure{background:#c62828;border-color:#fff}</style>' +
+    '#mkLogout.mkf{position:fixed;left:10px;top:10px;z-index:2147483000;background:rgba(11,42,102,.92);color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;font:700 13px system-ui,sans-serif;padding:8px 14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}' +
+    '#mkLogout.mkh{width:auto !important;min-width:0 !important;white-space:nowrap;font-weight:700;font-size:14px;padding-left:12px;padding-right:12px}' +
+    '#mkLogout.sure{background:#c62828 !important;color:#fff !important;border-color:#fff !important}</style>' +
     '<script>(function(){function add(){var l=document.getElementById("lock");if(!l||document.getElementById("lockCode"))return;' +
     'var box=l.querySelector(".box")||l,b=document.createElement("button");b.id="lockCode";b.type="button";b.textContent="🔑 Use a different app code";' +
     'b.style.cssText="display:block;margin-top:10px;width:100%;background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff;font:700 15px system-ui,sans-serif;padding:12px;border-radius:10px;cursor:pointer";' +
     'b.onclick=function(){location.href=location.pathname+"?pick=1";};var e=document.getElementById("lockErr");box.insertBefore(b,e?e.nextSibling:null);}' +
-    /* 🔒 Log out: back to the PIN screen (tap twice so it is not pressed by accident) */
-    'function out(){if(document.getElementById("mkLogout")||!document.body)return;var o=document.createElement("button");o.id="mkLogout";o.type="button";o.textContent="🔒 Log out";var t;' +
-    'o.onclick=function(){if(o.className!=="sure"){o.className="sure";o.textContent="Tap again to log out";clearTimeout(t);t=setTimeout(function(){o.className="";o.textContent="🔒 Log out";},3000);return;}location.replace(location.pathname);};' +
-    'document.body.appendChild(o);setInterval(function(){var l=document.getElementById("lock");o.style.display=(!l||l.hidden||getComputedStyle(l).display==="none")?"":"none";},400);}' +
-    /* full screen + landscape on the first tap when the browser shows its bar (opened from a link instead of the installed icon) */
-    'var fsTried=false;function fs(){if(fsTried)return;fsTried=true;var m=window.matchMedia&&(matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: standalone)").matches);' +
-    'var d=document.documentElement;if(m||document.fullscreenElement||!d.requestFullscreen)return;try{d.requestFullscreen({navigationUI:"hide"}).then(function(){if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(function(){});}).catch(function(){});}catch(x){}}' +
-    'document.addEventListener("pointerdown",fs,true);' +
-    'function go(){add();out();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();setTimeout(go,600);})();<\/script>';
+    /* 🔒 Log out (in the top bar, next to ⟳): back to the PIN screen; tap twice so it is not pressed by accident */
+    'function out(){if(document.getElementById("mkLogout")||!document.body)return;var o=document.createElement("button");o.id="mkLogout";o.type="button";var L="🔒 Log out",t;o.textContent=L;' +
+    'var pb=document.getElementById("planBtn");if(pb&&pb.parentNode){o.className=(pb.className?pb.className+" ":"")+"mkh";pb.parentNode.insertBefore(o,pb);}else{o.className="mkf";document.body.appendChild(o);}' +
+    'o.onclick=function(){if(!o.classList.contains("sure")){o.classList.add("sure");o.textContent="Tap again";clearTimeout(t);t=setTimeout(function(){o.classList.remove("sure");o.textContent=L;},3000);return;}location.replace(location.pathname);};' +
+    'setInterval(function(){var l=document.getElementById("lock");o.style.display=(!l||l.hidden||getComputedStyle(l).display==="none")?"":"none";},400);}' +
+    /* full screen + landscape on a tap when the browser shows its bar (opened from a link instead of the installed icon) */
+    'function fs(){var m=window.matchMedia&&(matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: standalone)").matches);' +
+    'var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(m||document.fullscreenElement||document.webkitFullscreenElement||!rq||fs.on)return;fs.on=1;' +
+    'try{var p=rq.call(d,{navigationUI:"hide"});if(p&&p.then)p.then(function(){if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(function(){});},function(){}).then(function(){fs.on=0;});else fs.on=0;}catch(x){fs.on=0;}}' +
+    'document.addEventListener("click",fs,true);document.addEventListener("touchend",fs,true);' +
+    'function go(){add();out();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();setTimeout(go,600);setTimeout(go,1500);})();<\/script>';
   function launch(app) {
     /* the downloaded app replaces this page; its own saved records stay in this phone's storage */
     document.open(); document.write(app.html); document.write(FIX); document.close();
