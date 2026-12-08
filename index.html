@@ -117,13 +117,23 @@
   var FIX = '<style id="mk-opener-fix">#lock:not([hidden]) ~ .toast{display:none !important}' +
     '#lock .note{opacity:1 !important;background:rgba(255,255,255,.10) !important;border:1px solid rgba(255,255,255,.35) !important;color:#fff !important;font-size:13px !important;line-height:1.45 !important}' +
     '#lock .note *{color:#fff !important}#lock .note a{color:#ffd24d !important}#lock{overflow:auto}' +
+    '#lockCode,#lockCode[hidden]{display:block !important;margin-top:6px !important}' +
+    '#mkBack{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:3;background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;font:700 15px system-ui,sans-serif;padding:8px 16px;cursor:pointer}' +
+    /* names in the middle of their seat; room is kept only for a badge or tag that is really there */
+    '.seat .face{padding:2px 3px !important;justify-content:center !important;align-items:center !important}' +
+    '.seat:has(.bdg) .face{padding-top:calc(var(--bs) * 1.25) !important}.seat:has(.tag) .face{padding-bottom:calc(var(--bs) * 1.3) !important}' +
+    '.seat .face .ln,.seat .face .fn{text-align:center !important;margin-left:auto;margin-right:auto}' +
     '#mkLogout.mkf{position:fixed;left:10px;top:10px;z-index:2147483000;background:rgba(11,42,102,.92);color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;font:700 13px system-ui,sans-serif;padding:8px 14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}' +
     '#mkLogout.mkh{width:auto !important;min-width:0 !important;white-space:nowrap;font-weight:700;font-size:14px;padding-left:12px;padding-right:12px}' +
     '#mkLogout.sure{background:#c62828 !important;color:#fff !important;border-color:#fff !important}</style>' +
-    '<script>(function(){function add(){var l=document.getElementById("lock");if(!l||document.getElementById("lockCode"))return;' +
-    'var box=l.querySelector(".box")||l,b=document.createElement("button");b.id="lockCode";b.type="button";b.textContent="🔑 Use a different app code";' +
-    'b.style.cssText="display:block;margin-top:10px;width:100%;background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff;font:700 15px system-ui,sans-serif;padding:12px;border-radius:10px;cursor:pointer";' +
-    'b.onclick=function(){location.href=location.pathname+"?pick=1";};var e=document.getElementById("lockErr");box.insertBefore(b,e?e.nextSibling:null);}' +
+    '<script>(function(){function pick(){location.href=location.pathname+"?pick=1";}' +
+    'function add(){var l=document.getElementById("lock");if(!l)return;var box=l.querySelector(".box")||l,c=document.getElementById("lockCode");' +
+    'if(!c){c=document.createElement("button");c.id="lockCode";c.type="button";c.className="btn alt";c.textContent="🔑 Use a different app code";' +
+    'c.style.cssText="width:100%;background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff;font:700 15px system-ui,sans-serif;padding:12px;border-radius:10px;cursor:pointer";' +
+    'var e=document.getElementById("lockErr");box.insertBefore(c,e?e.nextSibling:null);}c.hidden=false;c.onclick=pick;' +
+    /* ← Back (top-left, always visible): to the screen for entering another app code */
+    'if(!document.getElementById("mkBack")){var k=document.createElement("button");k.id="mkBack";k.type="button";k.textContent="← Back";k.onclick=pick;l.appendChild(k);if(getComputedStyle(l).position==="static")l.style.position="relative";' +
+    'var bx=l.querySelector(".box");if(bx)bx.style.marginTop="max(56px,"+(bx.style.marginTop||"0px")+")";}}' +
     /* 🔒 Log out (in the top bar, next to ⟳): back to the PIN screen; tap twice so it is not pressed by accident */
     'function out(){if(document.getElementById("mkLogout")||!document.body)return;var o=document.createElement("button");o.id="mkLogout";o.type="button";var L="🔒 Log out",t;o.textContent=L;' +
     'var pb=document.getElementById("planBtn");if(pb&&pb.parentNode){o.className=(pb.className?pb.className+" ":"")+"mkh";pb.parentNode.insertBefore(o,pb);}else{o.className="mkf";document.body.appendChild(o);}' +
